@@ -58,6 +58,31 @@ export function TodoApp() {
 
   return (
     <div className="flex flex-col gap-4">
+      <div className="flex flex-col gap-2">
+        <div className="flex items-baseline justify-between text-sm">
+          <span className="font-medium">
+            {todos.length === 0
+              ? "오늘은 여유롭네요"
+              : `${completedCount} / ${todos.length} 완료`}
+          </span>
+          <span className="text-xs text-muted-foreground tabular-nums">
+            {todos.length === 0
+              ? ""
+              : `${Math.round((completedCount / todos.length) * 100)}%`}
+          </span>
+        </div>
+        <div
+          className="h-1.5 overflow-hidden rounded-full bg-muted"
+          aria-hidden="true"
+        >
+          <div
+            className="h-full rounded-full bg-primary transition-all duration-300"
+            style={{
+              width: `${todos.length === 0 ? 0 : (completedCount / todos.length) * 100}%`,
+            }}
+          />
+        </div>
+      </div>
       <p className="text-xs text-muted-foreground">
         {canSave
           ? "할 일은 이 브라우저에 저장됩니다"
@@ -70,6 +95,7 @@ export function TodoApp() {
         placeholder="할 일을 입력하고 Enter"
         aria-label="새 할 일"
         autoFocus
+        className="h-11 bg-card px-4 text-base shadow-sm md:text-sm"
       />
       <Tabs value={filter} onValueChange={(v) => setFilter(v as Filter)}>
         <TabsList aria-label="필터">
@@ -81,13 +107,13 @@ export function TodoApp() {
         </TabsList>
       </Tabs>
       {visibleTodos.length === 0 ? (
-        <p className="py-6 text-center text-sm text-muted-foreground">
+        <p className="rounded-xl border border-dashed py-10 text-center text-sm text-muted-foreground">
           {todos.length === 0
             ? "할 일이 없습니다"
             : "해당하는 할 일이 없습니다"}
         </p>
       ) : (
-        <ul className="flex flex-col gap-1">
+        <ul className="flex flex-col gap-2">
           {visibleTodos.map((todo) => (
             <TodoItem
               key={todo.id}
@@ -157,7 +183,7 @@ function TodoItem({
   }
 
   return (
-    <li className="group flex min-h-11 items-center gap-3 rounded-lg px-2 hover:bg-muted/50">
+    <li className="group flex min-h-12 items-center gap-3 rounded-xl border bg-card px-3 shadow-sm transition-colors hover:border-primary/40 hover:bg-muted/40">
       <Checkbox
         checked={todo.completed}
         onCheckedChange={onToggle}
@@ -178,7 +204,7 @@ function TodoItem({
           onDoubleClick={startEdit}
           className={cn(
             "flex-1 cursor-text py-2 text-sm break-all select-none",
-            todo.completed && "text-muted-foreground line-through"
+            todo.completed && "text-muted-foreground/70 line-through"
           )}
         >
           {todo.text}
@@ -189,7 +215,7 @@ function TodoItem({
         size="icon-sm"
         onClick={onDelete}
         aria-label={`${todo.text} 삭제`}
-        className="text-muted-foreground hover:text-destructive"
+        className="text-muted-foreground transition-opacity hover:text-destructive focus-visible:opacity-100 sm:opacity-0 sm:group-hover:opacity-100"
       >
         <Trash2Icon />
       </Button>
